@@ -24,9 +24,8 @@ test.describe('Scenario 3: Sort Job Listings', () => {
     expect(hasResults).toBeTruthy();
 
     // Step 6: Get initial job count
-    const initialJobCount = await jobsPage.getJobCount();
-    console.log(`Initial job count: ${initialJobCount}`);
-    expect(initialJobCount).toBeGreaterThan(0);
+    await expect(jobsPage.jobListItems.first()).toBeVisible();
+    console.log(`Initial job count: ${await jobsPage.jobListItems.count()}`);
 
     // Step 7: Get the first set of job titles
     const initialJobTitles = await jobsPage.getAllJobTitles();

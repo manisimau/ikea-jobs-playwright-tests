@@ -40,7 +40,7 @@ export class JobsPage extends BasePage {
 
   // Sorting and pagination locators (complex interactions)
   private sortDropdown: Locator;
-  private jobListItems: Locator;
+  public readonly jobListItems: Locator;
   private nextPageButton: Locator;
   private paginationInfo: Locator;
 
@@ -98,23 +98,6 @@ export class JobsPage extends BasePage {
    */
   async navigate(): Promise<void> {
     await this.goto(URLS.jobsPage);
-    // Handle cookie consent modal if it appears
-    await this.dismissCookieConsent();
-  }
-
-  /**
-   * Dismiss cookie consent modal if present
-   */
-  private async dismissCookieConsent(): Promise<void> {
-    try {
-      const acceptButton = this.page.getByRole('button', { name: 'Accept' });
-      if (await acceptButton.isVisible({ timeout: 2000 })) {
-        await acceptButton.click();
-        await this.page.waitForTimeout(500);
-      }
-    } catch {
-      // Cookie consent not present, continue
-    }
   }
 
   /**
@@ -167,7 +150,6 @@ export class JobsPage extends BasePage {
     await this.exploreJobsButton.click();
     await this.page.waitForLoadState('domcontentloaded');
     // Handle cookie modal if it appears after navigation
-    await this.dismissCookieConsent();
   }
 
   /**
@@ -671,12 +653,4 @@ export class JobsPage extends BasePage {
    * Get the total number of job results displayed on current page
    * @returns Number of job items
    */
-  async getJobCount(): Promise<number> {
-    try {
-      const items = await this.jobListItems.all();
-      return items.length;
-    } catch {
-      return 0;
-    }
-  }
 }

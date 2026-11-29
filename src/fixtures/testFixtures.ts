@@ -36,6 +36,12 @@ const test = base.extend<TestFixtures>({
 
   jobsPage: async ({ page }: { page: Page }, use) => {
     const jobsPage = new JobsPage(page);
+    await page.addLocatorHandler(
+      page.getByRole('button', { name: 'Accept', exact: true }),
+      async (locator) => {
+        await locator.click();
+      }
+    );
     await use(jobsPage);
   },
 
