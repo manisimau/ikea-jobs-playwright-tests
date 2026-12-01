@@ -101,48 +101,6 @@ export class JobsPage extends BasePage {
   }
 
   /**
-   * Dismiss system alert dialogs if present
-   */
-  private async dismissSystemAlerts(): Promise<void> {
-    try {
-      // Try multiple strategies to close the system alert
-      const alertContainer = this.page.locator('#system-ialert');
-
-      if (await alertContainer.isVisible({ timeout: 500 })) {
-        // Strategy 1: Look for any close/dismiss button in the alert
-        const closeButton = alertContainer.locator('button').first();
-        if (await closeButton.isVisible({ timeout: 500 })) {
-          await closeButton.click();
-          await this.page.waitForTimeout(300);
-        } else {
-          // Strategy 2: Force hide the alert via JavaScript if it's blocking interactions
-          await this.page.evaluate(() => {
-            const alert = document.getElementById('system-ialert');
-            if (alert) {
-              alert.style.display = 'none';
-            }
-          });
-          await this.page.waitForTimeout(300);
-        }
-      }
-    } catch {
-      // Alert dismissal failed, continue anyway
-      try {
-        // Last resort: force hide via CSS even if element not found
-        await this.page.evaluate(() => {
-          const alert = document.getElementById('system-ialert');
-          if (alert) {
-            alert.style.display = 'none';
-            alert.remove();
-          }
-        });
-      } catch {
-        // No alert present or already dismissed
-      }
-    }
-  }
-
-  /**
    * Click "Explore available jobs" button
    */
   async clickExploreJobsButton(): Promise<void> {
@@ -157,49 +115,12 @@ export class JobsPage extends BasePage {
    * @param jobTitle Job title to search for
    */
   async searchForJob(jobTitle: string): Promise<void> {
-    // Ensure search input is visible and ready
-    await this.searchJobTitleInput.waitFor({ timeout: 10000 });
-    await this.page.waitForTimeout(500); // Brief wait for form to settle
-
-    // Clear any existing text and enter new search term
-    await this.searchJobTitleInput.clear();
     await this.searchJobTitleInput.fill(jobTitle);
 
-    // Wait for search button to be visible and stable
-    await this.searchJobsButton.waitFor({ timeout: 10000 });
-    await this.page.waitForTimeout(500);
-
-    // Dismiss blocking dialogs BEFORE trying to click
-    await this.dismissSystemAlerts();
-    await this.page.waitForTimeout(300);
-
-    // Ensure button is in viewport and clickable
-    await this.searchJobsButton.getLocator().scrollIntoViewIfNeeded();
-    await this.page.waitForTimeout(300);
-
-    // Dismiss again in case new dialog appeared
-    await this.dismissSystemAlerts();
-
-    // Click search button with retry logic
-    let clickSuccess = false;
-    let attempts = 0;
-    while (!clickSuccess && attempts < 3) {
-      try {
-        await this.searchJobsButton.click();
-        clickSuccess = true;
-      } catch (error) {
-        attempts++;
-        if (attempts >= 3) throw error;
-
-        // Dialog may have reappeared, dismiss it
-        await this.dismissSystemAlerts();
-        await this.page.waitForTimeout(500);
-      }
-    }
+    await this.searchJobsButton.click();
 
     // Wait for search results to load
     await this.page.waitForLoadState('domcontentloaded');
-    await this.page.waitForTimeout(500);
   }
 
   /**
@@ -230,26 +151,7 @@ export class JobsPage extends BasePage {
    * Click on the first job in search results
    */
   async clickFirstJob(): Promise<void> {
-    await this.firstJobItem.waitFor();
-    // Dismiss any alerts before clicking
-    await this.dismissSystemAlerts();
-    await this.page.waitForTimeout(200);
-
-    // Try to click with retry
-    let clickSuccess = false;
-    let attempts = 0;
-    while (!clickSuccess && attempts < 3) {
-      try {
-        await this.firstJobItem.click({ timeout: 5000 });
-        clickSuccess = true;
-      } catch (error) {
-        attempts++;
-        if (attempts >= 3) throw error;
-        await this.dismissSystemAlerts();
-        await this.page.waitForTimeout(300);
-      }
-    }
-
+    await this.firstJobItem.click();
     await this.page.waitForLoadState('domcontentloaded');
   }
 
@@ -379,55 +281,14 @@ export class JobsPage extends BasePage {
    * Click "Add Job Alert" button to add the selected category/location pair to the alert list
    */
   async clickAddJobAlert(): Promise<void> {
-    await this.addJobAlertButton.waitFor();
-
-    // Dismiss blocking dialogs before clicking
-    await this.dismissSystemAlerts();
-    await this.page.waitForTimeout(200);
-
-    // Click with retry logic
-    let clickSuccess = false;
-    let attempts = 0;
-    while (!clickSuccess && attempts < 3) {
-      try {
-        await this.addJobAlertButton.click();
-        clickSuccess = true;
-      } catch (error) {
-        attempts++;
-        if (attempts >= 3) throw error;
-        await this.dismissSystemAlerts();
-        await this.page.waitForTimeout(300);
-      }
-    }
-
-    await this.page.waitForTimeout(300);
+    await this.addJobAlertButton.click();
   }
 
   /**
    * Sign up for job alerts
    */
   async clickSignUp(): Promise<void> {
-    await this.signUpButton.waitFor();
-
-    // Dismiss blocking dialogs before clicking
-    await this.dismissSystemAlerts();
-    await this.page.waitForTimeout(200);
-
-    // Click with retry logic
-    let clickSuccess = false;
-    let attempts = 0;
-    while (!clickSuccess && attempts < 3) {
-      try {
-        await this.signUpButton.click();
-        clickSuccess = true;
-      } catch (error) {
-        attempts++;
-        if (attempts >= 3) throw error;
-        await this.dismissSystemAlerts();
-        await this.page.waitForTimeout(300);
-      }
-    }
-
+    await this.signUpButton.click();
     await this.page.waitForLoadState('domcontentloaded');
   }
 
