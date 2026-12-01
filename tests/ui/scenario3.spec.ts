@@ -19,10 +19,6 @@ test.describe('Scenario 3: Sort Job Listings', () => {
     const searchKeyword = JOBS_SEARCH_PARAMS.DEFAULT_JOB_TITLE;
     await jobsPage.searchForJob(searchKeyword);
 
-    // Step 5: Verify we have search results
-    const hasResults = await jobsPage.hasSearchResults();
-    expect(hasResults).toBeTruthy();
-
     // Step 6: Get initial job count
     await expect(jobsPage.jobListItems.first()).toBeVisible();
     console.log(`Initial job count: ${await jobsPage.jobListItems.count()}`);
