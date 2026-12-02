@@ -20,18 +20,10 @@ test.describe('Scenario 1: Search for a Job', () => {
     const searchKeyword = JOBS_SEARCH_PARAMS.DEFAULT_JOB_TITLE;
     await jobsPage.searchForJob(searchKeyword);
 
-    // Step 6: Check if results exist, if not search for fallback
-    let hasResults = await jobsPage.hasSearchResults();
-    if (!hasResults) {
-      const fallbackKeyword = JOBS_SEARCH_PARAMS.FALLBACK_JOB_TITLE; // 'Designer'
-
-      // Go back and search again
-      await jobsPage.goBack();
-      await jobsPage.searchForJob(fallbackKeyword);
-
-      hasResults = await jobsPage.hasSearchResults();
-      expect(hasResults).toBeTruthy();
-    }
+    await expect(
+      jobsPage.jobListItems.first(),
+      `No job results for keyword "${searchKeyword}" — check live site data`
+    ).toBeVisible();
 
     // Step 7: Click on the first job
     await jobsPage.clickFirstJob();

@@ -124,30 +124,6 @@ export class JobsPage extends BasePage {
   }
 
   /**
-   * Check if search returned any results
-   * @returns true if results found, false if no results
-   */
-  async hasSearchResults(): Promise<boolean> {
-    // Wait for page to load after search
-    await this.page.waitForLoadState('domcontentloaded');
-    await this.page.waitForTimeout(500);
-
-    // Check if job links are visible (look for job result links, not the search input)
-    try {
-      const jobLinks = this.page
-        .locator('a')
-        .filter({ hasText: /Manager|Designer|Developer|Accountant|Customer/ });
-
-      // Wait for at least one result link to appear
-      await jobLinks.first().waitFor({ state: 'visible', timeout: 3000 });
-      return true;
-    } catch {
-      // If no job links found, return false
-      return false;
-    }
-  }
-
-  /**
    * Click on the first job in search results
    */
   async clickFirstJob(): Promise<void> {
