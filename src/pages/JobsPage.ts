@@ -27,7 +27,7 @@ export class JobsPage extends BasePage {
 
   // Job save components
   private saveJobButton: Button;
-  private savedJobsBadge: Locator;
+  public readonly savedJobsBadge: Locator;
   private savedJobsTab: Button;
 
   // Subscription components
@@ -147,22 +147,6 @@ export class JobsPage extends BasePage {
     await this.saveJobButton.waitFor();
     await this.saveJobButton.click();
     await this.page.waitForLoadState('domcontentloaded');
-  }
-
-  /**
-   * Get the count of saved jobs from the badge
-   * @returns Number of saved jobs
-   */
-  async getSavedJobsCount(): Promise<number> {
-    try {
-      await this.savedJobsBadge.waitFor({ timeout: 3000 });
-      const text = await this.savedJobsBadge.textContent();
-      // Extract number from text like "Saved jobs (1)" -> 1
-      const match = text?.match(/\((\d+)\)/);
-      return match ? parseInt(match[1], 10) : 0;
-    } catch {
-      return 0;
-    }
   }
 
   /**
