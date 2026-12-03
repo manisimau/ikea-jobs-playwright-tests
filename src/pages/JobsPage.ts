@@ -31,12 +31,11 @@ export class JobsPage extends BasePage {
   private savedJobsTab: Button;
 
   // Subscription components
-  private emailInput: TextInput;
-  private categorySelect: Dropdown;
-  private locationInput: TextInput;
+  public readonly emailInput: TextInput;
+  public readonly categorySelect: Dropdown;
+  public readonly locationInput: TextInput;
   private addJobAlertButton: Button;
   private signUpButton: Button;
-  private confirmationMessage: Locator;
 
   // Sorting and pagination locators (complex interactions)
   private sortDropdown: Locator;
@@ -80,7 +79,6 @@ export class JobsPage extends BasePage {
     );
     this.addJobAlertButton = new Button(page.getByRole('button', { name: 'Add Job Alert' }));
     this.signUpButton = new Button(page.getByRole('button', { name: 'Submit Job Alerts' }));
-    this.confirmationMessage = page.getByText('Your subscription was submitted successfully');
 
     // Initialize sorting and pagination locators
     this.sortDropdown = page.getByRole('combobox', { name: /sort|order/i }).first();
@@ -250,26 +248,6 @@ export class JobsPage extends BasePage {
   async clickSignUp(): Promise<void> {
     await this.signUpButton.click();
     await this.page.waitForLoadState('domcontentloaded');
-  }
-
-  /**
-   * Check if confirmation message is visible
-   */
-  async isConfirmationMessageVisible(): Promise<boolean> {
-    try {
-      await this.confirmationMessage.waitFor({ timeout: 10000 });
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  /**
-   * Get confirmation message text
-   */
-  async getConfirmationMessage(): Promise<string> {
-    const text = await this.confirmationMessage.textContent();
-    return text ?? '';
   }
 
   /**
