@@ -29,6 +29,17 @@ type TestFixtures = {
 };
 
 const test = base.extend<TestFixtures>({
+  context: async ({ context }, use) => {
+    await context.addCookies([
+      {
+        name: 'CookieConsent',
+        value: '0|1|2|3',
+        domain: '.ikea.com',
+        path: '/',
+      },
+    ]);
+    await use(context);
+  },
   homePage: async ({ page }: { page: Page }, use) => {
     const homePage = new HomePage(page);
     await use(homePage);
@@ -36,12 +47,6 @@ const test = base.extend<TestFixtures>({
 
   jobsPage: async ({ page }: { page: Page }, use) => {
     const jobsPage = new JobsPage(page);
-    await page.addLocatorHandler(
-      page.getByRole('button', { name: 'Accept', exact: true }),
-      async (locator) => {
-        await locator.click();
-      }
-    );
     await use(jobsPage);
   },
 
