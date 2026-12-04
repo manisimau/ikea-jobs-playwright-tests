@@ -6,4 +6,5 @@ export const JOBS_SEARCH_PARAMS = {
 export const TEST_DATA = {
   category: 'Marketing',
   location: 'Stockholm',
+  expectedLocation: 'Stockholm, Stockholm County',
 };

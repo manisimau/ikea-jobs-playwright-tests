@@ -8,7 +8,7 @@
  * and encapsulation of element interactions.
  */
 
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 import { TextInput } from '../components/TextInput';
 import { Dropdown } from '../components/Dropdowns';
@@ -214,25 +214,14 @@ export class JobsPage extends BasePage {
    * @param location Location name
    */
   async enterLocation(location: string): Promise<void> {
-    await this.locationInput.waitFor();
-    await this.locationInput.fill(location);
-
-    // Wait for the debounced typeahead AJAX request to populate suggestions
-    await this.page.waitForTimeout(1000);
+    await this.locationInput.getLocator().pressSequentially(location);
 
     // Scope the suggestion search to the listbox owned by this combobox (via aria-controls)
     const listboxId = await this.locationInput.getLocator().getAttribute('aria-controls');
-    if (listboxId) {
-      const listbox = this.page.locator(`#${listboxId}`);
-      const firstOption = listbox.getByRole('option').first();
-      try {
-        await firstOption.waitFor({ timeout: 5000 });
-        await firstOption.click();
-        return;
-      } catch {
-        // No location suggestions appeared; continuing with typed text
-      }
-    }
+    const listbox = this.page.locator(`#${listboxId}`);
+    const firstOption = listbox.getByRole('option').first();
+    await expect(firstOption, `No location suggestions found for "${location}"`).toBeVisible();
+    await firstOption.click();
   }
 
   /**

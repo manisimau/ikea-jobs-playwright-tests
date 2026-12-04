@@ -38,7 +38,7 @@ test.describe('Scenario 2: Subscribe for a Job form verification', () => {
     ).toContainText(TEST_DATA.category);
     await expect(
       jobsPage.locationInput.getLocator(),
-      'Location should contain the entered value'
-    ).toHaveValue(TEST_DATA.location);
+      `Location field should contain "${TEST_DATA.expectedLocation}"`
+    ).toHaveValue(TEST_DATA.expectedLocation);
   });
 });
