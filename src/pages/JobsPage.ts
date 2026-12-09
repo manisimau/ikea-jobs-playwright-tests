@@ -42,6 +42,7 @@ export class JobsPage extends BasePage {
   public readonly jobListItems: Locator;
   private nextPageButton: Locator;
   private paginationInfo: Locator;
+  public readonly currentPageNumber: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -89,6 +90,7 @@ export class JobsPage extends BasePage {
       .getByRole('link', { name: 'Next' })
       .or(page.locator('[aria-label*="next" i]'));
     this.paginationInfo = page.locator('text=/page|of|results/i').first();
+    this.currentPageNumber = page.getByRole('spinbutton', { name: 'Page' });
   }
 
   /**

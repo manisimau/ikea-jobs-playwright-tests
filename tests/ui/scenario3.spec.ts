@@ -57,43 +57,14 @@ test.describe('Scenario 3: Sort Job Listings', () => {
       console.log('Sort options not available on this page or only 1 option exists');
     }
 
-    // Step 12: Check if pagination exists
-    const hasPagination = await jobsPage.hasPagination();
-    console.log(`Page has pagination: ${hasPagination}`);
-    expect(typeof hasPagination).toBe('boolean');
+    // precondition: "Manager" returns 300+ results, so pagination must exist
+    const firstTitleOnPage1 = await jobsPage.jobListItems.first().innerText();
+    await jobsPage.clickNextPage();
 
-    // Step 13: If pagination exists, get pagination info
-    if (hasPagination) {
-      const paginationInfo = await jobsPage.getPaginationInfo();
-      console.log(`Pagination info: ${paginationInfo}`);
-      // Just verify pagination info was retrieved (may be empty if not found)
-      expect(typeof paginationInfo).toBe('string');
-    }
-
-    // Step 14: Attempt to go to next page if available
-    if (hasPagination) {
-      const moveSuccess = await jobsPage.clickNextPage();
-      if (moveSuccess) {
-        console.log('Successfully navigated to next page');
-
-        // Verify we're on the next page with different results
-        const nextPageJobTitles = await jobsPage.getAllJobTitles();
-        console.log(`Next page job titles: ${nextPageJobTitles.slice(0, 3).join(', ')}`);
-        expect(nextPageJobTitles.length).toBeGreaterThan(0);
-
-        // Results should be different from first page
-        const nextPageDifferent =
-          JSON.stringify(initialJobTitles) !== JSON.stringify(nextPageJobTitles);
-        console.log(`Next page results different: ${nextPageDifferent}`);
-      } else {
-        console.log('Could not navigate to next page (only 1 page or button disabled)');
-      }
-    }
+    await expect(jobsPage.currentPageNumber, 'Page picker did not move to page 2').toHaveValue('2');
+    await expect(jobsPage.jobListItems.first(), 'Results did not change after Next').not.toHaveText(
+      firstTitleOnPage1,
+      { useInnerText: true }
+    );
   });
 });
-
-// My comments on the AI generated test:
-// A lot of console.log(); I have no idea how often this is used in real tests, but I guess it can be useful for debugging. I red that logger class is better than console.log() for real tests, but I guess this is fine for now.
-// A lot of expects for steps that are not really required for the test, but I guess it is good to have them to verify that the steps are working as expected.
-// In overall looks good for generated scenario. First attempts was not successfull, but AI fixed it and now all works good.
-// Good reusability, POM structure is good, locators are good, code is readable and understandable.
