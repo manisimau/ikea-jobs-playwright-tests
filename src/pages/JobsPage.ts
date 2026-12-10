@@ -37,8 +37,6 @@ export class JobsPage extends BasePage {
   private addJobAlertButton: Button;
   private signUpButton: Button;
 
-  // Sorting and pagination locators (complex interactions)
-  private sortDropdown: Locator;
   public readonly jobListItems: Locator;
   private nextPageButton: Locator;
   private paginationInfo: Locator;
@@ -81,8 +79,6 @@ export class JobsPage extends BasePage {
     this.addJobAlertButton = new Button(page.getByRole('button', { name: 'Add Job Alert' }));
     this.signUpButton = new Button(page.getByRole('button', { name: 'Submit Job Alerts' }));
 
-    // Initialize sorting and pagination locators
-    this.sortDropdown = page.getByRole('combobox', { name: /sort|order/i }).first();
     this.jobListItems = page
       .locator('a')
       .filter({ hasText: /Manager|Designer|Developer|Accountant|Customer/ });
@@ -239,130 +235,6 @@ export class JobsPage extends BasePage {
   async clickSignUp(): Promise<void> {
     await this.signUpButton.click();
     await this.page.waitForLoadState('domcontentloaded');
-  }
-
-  /**
-   * Get available sort options from the dropdown
-   * @returns Array of sort option labels
-   */
-  async getSortOptions(): Promise<string[]> {
-    try {
-      // First try to find any sort-related select/combobox
-      const sortDropdowns = await this.page.locator('select, [role="combobox"]').all();
-
-      for (const dropdown of sortDropdowns) {
-        const label = await dropdown.getAttribute('aria-label');
-        const name = await dropdown.getAttribute('name');
-
-        // Check if this looks like a sort control
-        if (label?.toLowerCase().includes('sort') || name?.toLowerCase().includes('sort')) {
-          // Get options if it's a select
-          const options = await dropdown.locator('option').all();
-          if (options.length > 0) {
-            const sortOptions: string[] = [];
-            for (const option of options) {
-              const text = await option.textContent();
-              if (text?.trim()) {
-                sortOptions.push(text.trim());
-              }
-            }
-            return sortOptions;
-          }
-        }
-      }
-
-      // Alternative: look for sort buttons or links
-      const sortButtons = await this.page
-        .locator('button, a')
-        .filter({
-          hasText: /sort|order|newest|relevance/i,
-        })
-        .all();
-
-      const buttonLabels: string[] = [];
-      for (const button of sortButtons.slice(0, 5)) {
-        const text = await button.textContent();
-        if (text?.trim()) {
-          buttonLabels.push(text.trim());
-        }
-      }
-
-      return buttonLabels;
-    } catch (error) {
-      console.warn('Unable to find sort options:', error);
-      return [];
-    }
-  }
-
-  /**
-   * Select a sort option from the dropdown
-   * @param sortOption Sort option to select (e.g., "Newest", "Relevance")
-   */
-  async selectSortOption(sortOption: string): Promise<void> {
-    try {
-      // Try to find sort select/combobox
-      const sortDropdowns = await this.page.locator('select, [role="combobox"]').all();
-      let found = false;
-
-      for (const dropdown of sortDropdowns) {
-        const label = await dropdown.getAttribute('aria-label');
-        const name = await dropdown.getAttribute('name');
-
-        if (label?.toLowerCase().includes('sort') || name?.toLowerCase().includes('sort')) {
-          const options = await dropdown.locator('option').all();
-          for (const option of options) {
-            const text = await option.textContent();
-            if (text?.includes(sortOption)) {
-              const value = await option.getAttribute('value');
-              await dropdown.selectOption(value ?? '');
-              found = true;
-              break;
-            }
-          }
-
-          if (found) break;
-        }
-      }
-
-      if (!found) {
-        // Try to find and click a sort button
-        const sortButton = this.page
-          .locator('button, a')
-          .filter({
-            hasText: new RegExp(sortOption, 'i'),
-          })
-          .first();
-
-        await sortButton.waitFor({ timeout: 3000 });
-        await sortButton.click();
-      }
-
-      // Wait for results to update
-      await this.page.waitForLoadState('domcontentloaded');
-      await this.page.waitForTimeout(500);
-    } catch (error) {
-      console.error('Sort option selection failed:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Get all job titles currently displayed on the page
-   * @returns Array of job title strings
-   */
-  async getAllJobTitles(): Promise<string[]> {
-    await this.jobListItems.first().waitFor({ timeout: 5000 });
-    const items = await this.jobListItems.all();
-    const titles: string[] = [];
-
-    for (const item of items) {
-      const text = await item.textContent();
-      if (text?.trim?.()) {
-        titles.push(text.trim());
-      }
-    }
-
-    return titles;
   }
 
   /**
