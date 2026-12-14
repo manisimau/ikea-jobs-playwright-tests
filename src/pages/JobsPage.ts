@@ -39,7 +39,6 @@ export class JobsPage extends BasePage {
 
   public readonly jobListItems: Locator;
   private nextPageButton: Locator;
-  private paginationInfo: Locator;
   public readonly currentPageNumber: Locator;
 
   constructor(page: Page) {
@@ -82,10 +81,7 @@ export class JobsPage extends BasePage {
     this.jobListItems = page
       .locator('a')
       .filter({ hasText: /Manager|Designer|Developer|Accountant|Customer/ });
-    this.nextPageButton = page
-      .getByRole('link', { name: 'Next' })
-      .or(page.locator('[aria-label*="next" i]'));
-    this.paginationInfo = page.locator('text=/page|of|results/i').first();
+    this.nextPageButton = page.getByRole('button', { name: 'Next' });
     this.currentPageNumber = page.getByRole('spinbutton', { name: 'Page' });
   }
 
@@ -237,82 +233,7 @@ export class JobsPage extends BasePage {
     await this.page.waitForLoadState('domcontentloaded');
   }
 
-  /**
-   * Check if pagination exists on the page
-   * @returns true if pagination controls are present
-   */
-  async hasPagination(): Promise<boolean> {
-    try {
-      // Quick check for next button (short timeout to avoid hanging)
-      const nextButton = this.page
-        .locator(
-          'a[rel="next"], button:has-text("Next"), a:has-text("Next"), [aria-label*="next" i]'
-        )
-        .first();
-
-      const isVisible = await nextButton.isVisible({ timeout: 1000 }).catch(() => false);
-      return isVisible;
-    } catch {
-      return false;
-    }
+  async clickNextPage(): Promise<void> {
+    await this.nextPageButton.click();
   }
-
-  /**
-   * Get pagination information (e.g., "Page 1 of 5")
-   * @returns Pagination text
-   */
-  async getPaginationInfo(): Promise<string> {
-    try {
-      // Quick check for pagination text (short timeout)
-      const paginationElements = await this.page
-        .locator('nav, [aria-label*="pagination" i], .pagination')
-        .all();
-
-      if (paginationElements.length > 0) {
-        const text = await paginationElements[0].textContent({ timeout: 1000 });
-        if (text && /page|of|results|\d+/i.test(text)) {
-          if (!text.toLowerCase().includes('cookie') && !text.toLowerCase().includes('consent')) {
-            return text.trim().substring(0, 100);
-          }
-        }
-      }
-
-      return '';
-    } catch {
-      return '';
-    }
-  }
-
-  /**
-   * Click next page button if available
-   * @returns true if successful, false if next page not available
-   */
-  async clickNextPage(): Promise<boolean> {
-    try {
-      const nextButton = this.page
-        .locator(
-          'a[rel="next"], button:has-text("Next"), a:has-text("Next"), [aria-label*="next" i]'
-        )
-        .first();
-
-      const isVisible = await nextButton.isVisible({ timeout: 1000 }).catch(() => false);
-      const isDisabled = await nextButton.isDisabled().catch(() => true);
-
-      if (!isVisible || isDisabled) {
-        return false;
-      }
-
-      await nextButton.click({ timeout: 5000 });
-      await this.page.waitForLoadState('domcontentloaded');
-      await this.page.waitForTimeout(300);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  /**
-   * Get the total number of job results displayed on current page
-   * @returns Number of job items
-   */
 }
