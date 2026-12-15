@@ -25,12 +25,18 @@ test.describe('Scenario 1: Search for a Job', () => {
       `No job results for keyword "${searchKeyword}" — check live site data`
     ).toBeVisible();
 
+    const firstJobTitle = await jobsPage.jobListItems
+      .first()
+      .locator('.job-list__title')
+      .innerText();
+
     // Step 7: Click on the first job
     await jobsPage.clickFirstJob();
 
-    // Step 8: Verify job title is not empty (search results may not exactly match keyword)
-    const jobTitle = await jobDetailsPage.getJobTitle();
-    expect(jobTitle).toBeTruthy(); // Just verify we have a job title
+    await expect(
+      jobDetailsPage.jobDetailTitle,
+      'Job title on details page does not match first job in list'
+    ).toHaveText(firstJobTitle, { useInnerText: true });
 
     // Step 9: Save the job
     await jobDetailsPage.saveJob();

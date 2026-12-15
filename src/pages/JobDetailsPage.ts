@@ -11,25 +11,16 @@ import { Button } from '../components/Buttons';
 
 export class JobDetailsPage extends BasePage {
   // Locators
-  private jobDetailTitle: Locator;
+  public readonly jobDetailTitle: Locator;
   private saveJobButtonComponent: Button;
 
   constructor(page: Page) {
     super(page);
 
     // Use role-based selectors - discovered via codegen
-    this.jobDetailTitle = page.getByRole('heading').first();
+    this.jobDetailTitle = page.getByRole('heading', { level: 1 });
     // Use .first() to handle strict mode - there are 2 Save buttons on the page
     this.saveJobButtonComponent = new Button(page.getByLabel('Save Job').first());
-  }
-
-  /**
-   * Get the job title from the details page
-   */
-  async getJobTitle(): Promise<string> {
-    await this.jobDetailTitle.waitFor();
-    const text = await this.jobDetailTitle.textContent();
-    return text ?? '';
   }
 
   /**
