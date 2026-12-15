@@ -22,7 +22,6 @@ export class JobsPage extends BasePage {
   private searchJobsButton: Button;
 
   // Job display locators (complex interactions, keep as locators)
-  private firstJobItem: Locator;
   private jobTitle: Locator;
 
   // Job save components
@@ -54,10 +53,6 @@ export class JobsPage extends BasePage {
     );
 
     // Initialize job result locators
-    this.firstJobItem = page
-      .locator('a')
-      .filter({ hasText: /Manager|Designer|Developer|Accountant|Customer/ })
-      .first();
     this.jobTitle = page.getByRole('heading').first();
 
     // Initialize job save components
@@ -78,9 +73,7 @@ export class JobsPage extends BasePage {
     this.addJobAlertButton = new Button(page.getByRole('button', { name: 'Add Job Alert' }));
     this.signUpButton = new Button(page.getByRole('button', { name: 'Submit Job Alerts' }));
 
-    this.jobListItems = page
-      .locator('a')
-      .filter({ hasText: /Manager|Designer|Developer|Accountant|Customer/ });
+    this.jobListItems = page.locator('ul.job-list--search-results > li.job-list__item');
     this.nextPageButton = page.getByRole('button', { name: 'Next' });
     this.currentPageNumber = page.getByRole('spinbutton', { name: 'Page' });
   }
@@ -119,7 +112,7 @@ export class JobsPage extends BasePage {
    * Click on the first job in search results
    */
   async clickFirstJob(): Promise<void> {
-    await this.firstJobItem.click();
+    await this.jobListItems.first().click();
     await this.page.waitForLoadState('domcontentloaded');
   }
 
