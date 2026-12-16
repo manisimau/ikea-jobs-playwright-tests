@@ -1,462 +1,104 @@
-# IKEA Jobs Website Automation Test Suite
+# IKEA Jobs – Playwright UI Tests
 
-Comprehensive Playwright test suite for IKEA jobs website automation covering job search, form validation, and listing sorting/pagination functionality.
+End-to-end UI tests for the IKEA careers site (https://jobs.ikea.com), written in Playwright + TypeScript with the Page Object Model.
 
-## 📋 Table of Contents
+The suite started as an AI-generated bootcamp project and was refactored by hand: fixed waits, swallowed errors and assertions that could never fail were removed, and every rewritten check was proven to fail when the behaviour it covers is broken.
 
-- [Overview](#overview)
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Running Tests](#running-tests)
-- [Test Scenarios](#test-scenarios)
-- [Architecture](#architecture)
-- [Configuration](#configuration)
-- [Test Results](#test-results)
-- [Troubleshooting](#troubleshooting)
+## What is covered
 
-## 🎯 Overview
+| Scenario                 | File                         | What it verifies                                                                                                                                                        |
+| ------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Search and save a job | `tests/ui/scenario1.spec.ts` | Search for "Manager" returns results; the opened job's title matches the clicked card; after saving, the badge shows `Saved jobs (1)` and the job appears in Saved Jobs |
+| 2. Job alert form        | `tests/ui/scenario2.spec.ts` | Email, category and location (picked from the typeahead) keep the entered values. The form is filled but **not submitted**                                              |
+| 3. Pagination            | `tests/ui/scenario3.spec.ts` | Clicking Next moves the page picker to `2` and shows a different first result                                                                                           |
 
-This project automates end-to-end testing for the IKEA jobs website (https://jobs.ikea.com) using Playwright. It includes 3 comprehensive test scenarios covering critical user workflows:
+The site has no sort control, so there is no sorting test.
 
-- **Scenario 1**: Job search and save functionality
-- **Scenario 2**: Job alert subscription form validation
-- **Scenario 3**: Job listing sorting and pagination
+## Tech stack
 
-All tests run against the **live website** across **3 browsers** (Chromium, Firefox, WebKit) sequentially for reliability.
+- Playwright Test, TypeScript
+- ESLint (`no-floating-promises` for specs), Prettier
+- Husky: `lint-staged` on commit, `type-check` on push
+- GitHub Actions
 
-## ✨ Features
+## Prerequisites
 
-✅ **Page Object Model Architecture** - Maintainable and scalable test structure
-✅ **Multi-Browser Support** - Chromium, Firefox, and WebKit
-✅ **Robust Dialog Handling** - Multiple fallback strategies for system alerts
-✅ **Retry Logic** - Handles transient network issues with exponential backoff
-✅ **Real-World Flexibility** - Accommodates website behavior variations
-✅ **Custom Fixtures** - Dependency-injected page objects for clean test code
-✅ **HTML Reporting** - Detailed test reports with screenshots on failure
-✅ **Sequential Execution** - 1 worker mode ensures reliability against live site
+- Node.js 20.19+ or 22.13+ (required by ESLint 10; Playwright needs 20+)
+- Internet access: tests run against the live site
 
-## 📁 Project Structure
-
-```
-├── README.md                          # This file
-├── package.json                       # Dependencies
-├── tsconfig.json                      # TypeScript configuration
-├── playwright.config.ts               # Playwright configuration
-│
-├── src/
-│   ├── pages/                         # Page Object Models
-│   │   ├── BasePage.ts                # Common Playwright operations
-│   │   ├── HomePage.ts                # IKEA homepage automation
-│   │   ├── JobsPage.ts                # Job search, filtering, sorting, pagination
-│   │   └── JobDetailsPage.ts          # Individual job details handling
-│   │
-│   ├── fixtures/                      # Custom Playwright fixtures
-│   │   └── testFixtures.ts            # Dependency-injected page objects
-│   │
-│   ├── constants/                     # Test data and constants
-│   │   ├── testData.ts                # Search parameters and form data
-│   │   └── urls.ts                    # Website URLs
-│   │
-│   └── utils/                         # Utility functions
-│       └── emailGenerator.ts          # Email generation and validation
-│
-└── tests/
-    └── ui/                            # UI test scenarios
-        ├── scenario1.spec.ts          # Search and save jobs
-        ├── scenario2.spec.ts          # Job alert form validation
-        └── scenario3.spec.ts          # Sorting and pagination
-```
-
-## 🚀 Prerequisites
-
-- **Node.js** 16+ (https://nodejs.org/)
-- **npm** 8+ (comes with Node.js)
-- Internet connection (tests run against live website)
-
-## 📦 Installation
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/anisimaumikita/ai-qm-bootcamp-final-task.git
-   cd ai-qm-bootcamp-final-task
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   ```
-
-3. **Install Playwright browsers** (if not already installed)
-   ```bash
-   npx playwright install
-   ```
-
-## ▶️ Running Tests
-
-### Run all tests (all scenarios × 3 browsers)
+## Installation
 
 ```bash
-npx playwright test
+git clone https://github.com/manisimau/ikea-jobs-playwright-tests.git
+cd ikea-jobs-playwright-tests
+npm ci
+npx playwright install
 ```
 
-### Run specific scenario
+## Running tests
 
 ```bash
-# Scenario 1 only
-npx playwright test tests/ui/scenario1.spec.ts
-
-# Scenario 2 only
-npx playwright test tests/ui/scenario2.spec.ts
-
-# Scenario 3 only
-npx playwright test tests/ui/scenario3.spec.ts
+npx playwright test                                 # all tests, Chromium + Firefox (6 runs)
+npx playwright test tests/ui/scenario1.spec.ts      # one scenario
+npx playwright test --project=chromium              # one browser
+npx playwright test --headed                        # watch the browser
+npx playwright test --trace on                      # record a trace locally
+npx playwright show-report                          # open the last HTML report
 ```
 
-### Run on specific browser
+Static checks:
 
 ```bash
-# Chromium only
-npx playwright test --project=chromium
-
-# Firefox only
-npx playwright test --project=firefox
-
-# WebKit only
-npx playwright test --project=webkit
+npm run type-check
+npm run lint
+npm run format:check
 ```
 
-### Run in headed mode (see browser)
+## Configuration
 
-```bash
-npx playwright test --headed
-```
+Source of truth: `playwright.config.ts`.
 
-### Run in debug mode
+| Setting             | Local                                                              | CI (`CI` env set)                      |
+| ------------------- | ------------------------------------------------------------------ | -------------------------------------- |
+| Browsers (projects) | `chromium`, `firefox`                                              | same                                   |
+| Workers / parallel  | 1, not fully parallel                                              | same                                   |
+| Retries             | 0                                                                  | 1                                      |
+| Test timeout        | 60 s                                                               | 180 s                                  |
+| Navigation timeout  | 30 s                                                               | 120 s                                  |
+| Trace               | `on-first-retry` (no retries locally → no trace; use `--trace on`) | recorded on the retry of a failed test |
+| Screenshots / video | not configured (Playwright default: off)                           | same                                   |
+| Reporter            | HTML                                                               | HTML                                   |
 
-```bash
-npx playwright test --debug
-```
+`baseURL` is not set. URLs live in `src/constants/urls.ts`.
 
-### View HTML test report
-
-```bash
-npx playwright show-report
-```
-
-## 📊 Test Scenarios
-
-### Scenario 1: Search and Save Jobs
-
-**File**: `tests/ui/scenario1.spec.ts`
-
-**Workflow**:
-
-1. Navigate to IKEA home page
-2. Click Jobs tab
-3. Click "Explore available jobs"
-4. Search for "Manager" (fallback to "Designer" if no results)
-5. Click first job in results
-6. Verify job title displays
-7. Save the job
-8. Navigate back to jobs page
-9. **Verify saved jobs count = 1** (strict assertion)
-10. Click Saved Jobs tab
-11. Verify saved job title exists
-
-**Assertions**:
-
-- Search returns results
-- Job title is populated
-- Saved job count is exactly 1
-- Saved job appears in Saved Jobs tab
-
----
-
-### Scenario 2: Job Alert Form Validation
-
-**File**: `tests/ui/scenario2.spec.ts`
-
-**Workflow**:
-
-1. Navigate to IKEA home page
-2. Click Jobs tab
-3. Click "Explore available jobs"
-4. Fill email field with unique generated email
-5. Select "Marketing & Communication" category
-6. Enter "Stockholm" location
-7. Verify all fields are populated correctly
-
-**Assertions**:
-
-- Email field contains valid email format
-- Category dropdown has selected value
-- Location field has populated value
-
----
-
-### Scenario 3: Job Sorting and Pagination
-
-**File**: `tests/ui/scenario3.spec.ts`
-
-**Workflow**:
-
-1. Navigate to IKEA home page
-2. Click Jobs tab
-3. Click "Explore available jobs"
-4. Search for "Manager"
-5. Get initial job count and titles
-6. Check available sort options
-7. Test sorting (if options available)
-8. Compare results before/after sorting
-9. Check if pagination exists
-10. Navigate to next page (if available)
-11. Verify different results on next page
-
-**Assertions**:
-
-- Search returns results
-- Job titles are captured
-- Sort options are detected
-- Pagination navigation works
-- Page results change when navigating
-
----
-
-## 🏗️ Architecture
-
-### Page Object Model Pattern
-
-Each page is represented as a class with:
-
-- **Locators**: Private properties for element selectors
-- **Methods**: Public async methods for user interactions
-- **Waits**: Automatic wait strategies for stability
-
-**Example Usage**:
-
-```typescript
-// Page object method
-await jobsPage.searchForJob('Manager');
-const results = await jobsPage.hasSearchResults();
-
-// Automatic waits and error handling included
-```
-
-### Custom Fixtures
-
-Fixtures provide dependency injection of page objects:
-
-```typescript
-test('my test', async ({ homePage, jobsPage, jobDetailsPage }) => {
-  // Page objects are automatically initialized
-  await homePage.navigate();
-  // ...
-});
-```
-
-### Error Handling
-
-- **Dialog Dismissal**: Multi-strategy approach
-  1. Click close button
-  2. JavaScript force-hide
-  3. Remove element entirely
-
-- **Click Retry**: 3-attempt loops with 300-500ms waits
-- **Network Waits**: `domcontentloaded` strategy (IKEA has continuous background activity)
-
-## ⚙️ Configuration
-
-**File**: `playwright.config.ts`
-
-### Key Settings:
-
-```typescript
-{
-  testDir: './tests',
-  fullyParallel: false,          // Sequential execution
-  workers: 1,                     // 1 worker for live site reliability
-  timeout: 60000,                 // 60s per test
-  navigationTimeout: 30000,       // 30s for navigation
-  use: {
-    baseURL: 'https://jobs.ikea.com',
-    waitForLoadState: 'domcontentloaded'
-  },
-  projects: [
-    { name: 'chromium' },
-    { name: 'firefox' },
-    { name: 'webkit' }
-  ]
-}
-```
-
-### Timeouts:
-
-- **Test timeout**: 60 seconds (max per test)
-- **Navigation timeout**: 30 seconds (for page navigation)
-- **Wait timeouts**: 1-5 seconds (for specific waits)
-
-## 📈 Test Results
-
-### Execution Summary:
-
-- **Total Tests**: 9 (3 scenarios × 3 browsers)
-- **Status**: ✅ All Passing
-- **Browsers**: Chromium, Firefox, WebKit
-- **Execution Time**: ~3.2 minutes
-- **Success Rate**: 100%
-
-### Sample Output:
+## Project structure
 
 ```
-Running 9 tests using 1 worker
-✓ Scenario 1: Search for a Job
-  ✓ [chromium]
-  ✓ [firefox]
-  ✓ [webkit]
-
-✓ Scenario 2: Job Alert Subscription
-  ✓ [chromium]
-  ✓ [firefox]
-  ✓ [webkit]
-
-✓ Scenario 3: Sort Job Listings
-  ✓ [chromium]
-  ✓ [firefox]
-  ✓ [webkit]
-
-9 passed (3.2m)
+src/
+  components/      Buttons, Dropdowns, TextInput – thin wrappers around Locator
+  constants/       testData.ts (search keyword, form data), urls.ts
+  fixtures/        testFixtures.ts – page objects + cookie consent preset
+  pages/           BasePage, HomePage, JobsPage, JobDetailsPage
+  utils/           emailGenerator.ts – unique email per run
+tests/ui/          scenario1-3.spec.ts
 ```
 
-## 🛠️ Key Methods
+## Design decisions
 
-### HomePage
+- **Cookie banner:** the `context` fixture sets the `CookieConsent` cookie before the test starts, so the banner never appears. This replaced an earlier `page.addLocatorHandler` approach, which closed the banner but let the page reload mid-test.
+- **No fixed waits:** no `waitForTimeout`, no manual retry loops. Only web-first assertions (`toBeVisible`, `toHaveText`, `toHaveValue`), which retry until the timeout.
+- **No swallowed errors:** no `try/catch` that returns `false` or `''`. A broken step fails at that step with a real error.
+- **Scoped locators:** job cards are located as `ul.job-list--search-results > li.job-list__item`, not by keywords in titles. A keyword match passed on an empty search (a footer link matched) and failed for other job titles.
+- **Real oracles:** e.g. scenario 1 compares the clicked card's title with the details page `h1`, instead of checking that "some heading is not empty".
+- **Proven to fail:** each rewritten check was run once against broken input (wrong card, empty search, wrong button name) to confirm it turns red with a clear message.
 
-- `navigate()` - Navigate to IKEA home
-- `clickJobsTab()` - Click Jobs navigation
-- `isJobsTabVisible()` - Verify Jobs tab
+## Known limitations
 
-### JobsPage
+- Tests depend on live data: if "Manager" returns no results, or a single page of results, scenarios 1 and 3 fail by design.
+- Search for "Manager" also returns jobs without "Manager" in the title. It probably matches descriptions too; not confirmed.
+- Scenario 1's last step only checks that the saved job title is non-empty, not that it is the job that was saved.
+- Scenario 2 does not submit the form, to avoid creating real subscriptions.
 
-- `searchForJob(title)` - Search by job title
-- `hasSearchResults()` - Check if results exist
-- `clickFirstJob()` - Click first result
-- `saveCurrentJob()` - Save a job
-- `getSavedJobsCount()` - Get saved jobs count
-- `clickSavedJobsTab()` - Navigate to Saved Jobs
-- `selectSortOption(option)` - Change sort order
-- `getAllJobTitles()` - Get list of job titles
-- `hasPagination()` - Check pagination exists
-- `clickNextPage()` - Go to next page
-- `selectCategory(category)` - Select job alert category
-- `enterLocation(location)` - Enter job alert location
+## CI
 
-### JobDetailsPage
-
-- `getJobTitle()` - Get job posting title
-- `jobTitleContains(text)` - Verify title contains text
-- `saveJob()` - Save job to favorites
-- `getJobDescription()` - Get full job description
-
-## 🐛 Troubleshooting
-
-### Tests timing out
-
-**Solution**: Increase timeout in `playwright.config.ts` if website is slow:
-
-```typescript
-timeout: 90000; // 90 seconds instead of 60
-```
-
-### Dialog blocking clicks
-
-**Solution**: Dialog dismissal is automatic, but you can debug:
-
-```bash
-npx playwright test --debug  # Step through test
-npx playwright test --headed # See browser visually
-```
-
-### Element not found errors
-
-**Solution**: Update selectors in page objects based on website changes:
-
-1. Use Playwright Inspector: `npx playwright codegen`
-2. Record new selectors
-3. Update locators in page object
-
-### Different results per run
-
-**Solution**: Website returns different job listings. Tests use:
-
-- Fallback keywords (Manager → Designer)
-- Flexible assertions (title exists vs exact match)
-- Pagination detection (not all locations have multiple pages)
-
-### Network timeouts
-
-**Solution**: Website has continuous background activity. Config uses `domcontentloaded` instead of `networkidle`:
-
-- Faster and more reliable
-- Matches real user experience
-
-## 🔄 CI/CD Integration
-
-Tests can be integrated into GitHub Actions:
-
-```yaml
-name: Playwright Tests
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-        with:
-          node-version: 18
-      - run: npm ci
-      - run: npx playwright install --with-deps
-      - run: npx playwright test
-```
-
-## 📝 Test Data
-
-### Search Parameters (`src/constants/testData.ts`)
-
-```typescript
-DEFAULT_JOB_TITLE: 'Manager'; // Primary search keyword
-FALLBACK_JOB_TITLE: 'Designer'; // Backup if no results
-```
-
-### Form Data
-
-```typescript
-category: 'Marketing & Communication'
-location: 'Stockholm'
-email: test-${timestamp}@example.com
-```
-
-## 🎓 Learning Resources
-
-- [Playwright Documentation](https://playwright.dev)
-- [Page Object Model Pattern](https://playwright.dev/docs/pom)
-- [Best Practices](https://playwright.dev/docs/best-practices)
-- [Debugging Guide](https://playwright.dev/docs/debug)
-
-## 📄 License
-
-This project is part of the AI QM Bootcamp Final Task.
-
-## 👤 Author
-
-Created for automation testing practice with real-world website testing scenarios.
-
----
-
-**Last Updated**: August 1, 2026
-**Status**: ✅ All Tests Passing
-**Current Version**: 1.0.0
+`.github/workflows/playwright.yml` runs on push and pull request to `main`/`master`: `npm ci`, installs browsers, runs all tests, and uploads `playwright-report/` as an artifact (30 days).

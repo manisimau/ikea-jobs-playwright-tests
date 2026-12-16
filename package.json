@@ -1,7 +1,7 @@
 {
-  "name": "ai-qm-bootcamp-final-task",
+  "name": "ikea-jobs-playwright-tests",
   "version": "1.0.0",
-  "description": "",
+  "description": "Playwright + TypeScript UI tests for the IKEA careers site",
   "main": "index.js",
   "scripts": {
     "lint": "eslint . --ext .ts,.tsx --max-warnings 20",
@@ -13,16 +13,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anisimaumikita/ai-qm-bootcamp-final-task.git"
+    "url": "git+https://github.com/manisimau/ikea-jobs-playwright-tests.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/anisimaumikita/ai-qm-bootcamp-final-task/issues"
+    "url": "https://github.com/manisimau/ikea-jobs-playwright-tests/issues"
   },
-  "homepage": "https://github.com/anisimaumikita/ai-qm-bootcamp-final-task#readme",
+  "homepage": "https://github.com/manisimau/ikea-jobs-playwright-tests#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.62.0",
